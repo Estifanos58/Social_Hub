@@ -1,14 +1,18 @@
 import { RedisPubSub } from 'graphql-redis-subscriptions';
 import Redis, { RedisOptions } from 'ioredis';
 import { Logger } from '@nestjs/common';
+import { buildRedisTlsOptions } from './redis/redis.config';
 
 const logger = new Logger('RedisPubSub');
 
 const createRedisClient = (type: 'publisher' | 'subscriber') => {
   const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
-  const isTlsExplicit = process.env.REDIS_TLS === 'true';
-  const isRedissScheme = redisUrl.startsWith('rediss://');
-  const enableTls = isTlsExplicit || isRedissScheme;
+  const tlsOptions = buildRedisTlsOptions({
+    redisUrl,
+    redisTls: process.env.REDIS_TLS,
+    redisTlsRejectUnauthorized: process.env.REDIS_TLS_REJECT_UNAUTHORIZED,
+    redisTlsServername: process.env.REDIS_TLS_SERVERNAME,
+  });
 
   const options: RedisOptions = {
     retryStrategy: (times) => {
@@ -21,10 +25,8 @@ const createRedisClient = (type: 'publisher' | 'subscriber') => {
     lazyConnect: true,
   };
 
-  if (enableTls) {
-    options.tls = {
-      rejectUnauthorized: process.env.REDIS_TLS_REJECT_UNAUTHORIZED !== 'false',
-    };
+  if (tlsOptions) {
+    options.tls = tlsOptions;
   }
 
   const client = new Redis(redisUrl, options);

@@ -9,7 +9,8 @@ import { GetUsersToFollowQuery } from "@/gql/graphql";
 import { RightSideFooterLinks } from "@/lib/links";
 import SidebarContact, { RightSideLoading } from "./SidebarContact";
 import { useUserStore } from "@/store/userStore";
-import { UserPlus, ChevronRight, RefreshCw } from "lucide-react";
+import { useGeneralStore } from "@/store/generalStore";
+import { Search, RefreshCw } from "lucide-react";
 
 function RightSideBar() {
   const { data, loading, error, refetch } = useQuery<GetUsersToFollowQuery>(
@@ -21,7 +22,8 @@ function RightSideBar() {
     }
   );
 
-  const { user, usersToFollow, setUsersToFollow } = useUserStore();
+  const { usersToFollow, setUsersToFollow } = useUserStore();
+  const { setShowPopup, setIsCollapsed, setSelectedPopUp } = useGeneralStore();
 
   useEffect(() => {
     if (!loading && data?.GetUsersToFollow?.users) {
@@ -32,43 +34,27 @@ function RightSideBar() {
   const year = new Date().getFullYear();
 
   return (
-    <div className="hidden lg:flex w-[340px] border-l border-border/70 bg-sidebar/60 flex-col justify-between p-4 h-full overflow-y-auto shrink-0 select-none">
-      <div className="space-y-6">
-        {/* User Card */}
-        {user && (
-          <Link
-            href={`/profile/${user.id}`}
-            className="flex items-center justify-between p-3 rounded-xl bg-card/60 border border-border/60 hover:bg-card hover:border-border transition-all duration-150 group"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="relative h-10 w-10 shrink-0 rounded-full overflow-hidden border border-border">
-                <Image
-                  src={user.avatarUrl || "/noAvatar.png"}
-                  alt={user.firstname || "User"}
-                  width={40}
-                  height={40}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <div className="flex flex-col min-w-0">
-                <span className="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
-                  {user.firstname || "Guest"}
-                </span>
-                <span className="text-xs text-muted-foreground truncate">
-                  View your profile
-                </span>
-              </div>
-            </div>
-            <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all" />
-          </Link>
-        )}
+    <aside className="hidden lg:flex w-[350px] bg-background flex-col justify-between px-6 py-3 h-full overflow-y-auto shrink-0 select-none">
+      <div className="space-y-4">
+        {/* X-style Search Trigger */}
+        <button
+          type="button"
+          onClick={() => {
+            setShowPopup(true);
+            setIsCollapsed(true);
+            setSelectedPopUp("search");
+          }}
+          className="w-full flex items-center gap-3 px-4 py-2.5 rounded-full bg-secondary text-muted-foreground hover:bg-secondary/80 border border-transparent focus:border-primary transition-colors text-sm cursor-pointer"
+        >
+          <Search className="h-4 w-4 shrink-0" />
+          <span>Search</span>
+        </button>
 
-        {/* Suggested Users */}
-        <div className="rounded-xl bg-card/40 border border-border/60 p-3.5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <UserPlus className="h-4 w-4 text-primary" />
-              Suggested for you
+        {/* Who to follow */}
+        <div className="rounded-2xl bg-card border border-border/50 overflow-hidden">
+          <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
+            <h2 className="text-[19px] font-extrabold text-foreground tracking-tight">
+              Who to follow
             </h2>
             <button
               onClick={() => refetch()}
@@ -76,19 +62,20 @@ function RightSideBar() {
               className="text-xs text-primary hover:underline font-medium cursor-pointer flex items-center gap-1 disabled:opacity-50"
               aria-label="Refresh suggested users"
             >
-              <RefreshCw className={`w-3 h-3 ${loading ? "animate-spin" : ""}`} />
-              <span>Refresh</span>
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
             </button>
           </div>
 
-          <div className="space-y-1">
+          <div className="divide-y divide-border/40">
             {loading ? (
-              <RightSideLoading />
+              <div className="p-2">
+                <RightSideLoading />
+              </div>
             ) : error ? (
-              <p className="text-destructive text-xs py-2 text-center">Unable to load suggestions</p>
+              <p className="text-destructive text-xs py-4 text-center">Unable to load suggestions</p>
             ) : usersToFollow && usersToFollow.length > 0 ? (
-              usersToFollow.slice(0, 5).map((user: any) => (
-                <SidebarContact key={user.id} user={user} />
+              usersToFollow.slice(0, 5).map((u: any) => (
+                <SidebarContact key={u.id} user={u} />
               ))
             ) : (
               <div className="text-center py-6 text-muted-foreground text-xs">
@@ -100,17 +87,17 @@ function RightSideBar() {
       </div>
 
       {/* Footer */}
-      <div className="mt-8 pt-4 border-t border-border/60 text-[11px] text-muted-foreground space-y-2">
-        <div className="flex flex-wrap gap-x-2 gap-y-1">
+      <div className="mt-6 pt-3 text-[12px] text-muted-foreground space-y-1.5 px-2">
+        <div className="flex flex-wrap gap-x-3 gap-y-1">
           {RightSideFooterLinks.map((link) => (
-            <button key={link.label} className="hover:text-foreground transition-colors cursor-pointer">
+            <button key={link.label} className="hover:underline transition-colors cursor-pointer">
               {link.label}
             </button>
           ))}
         </div>
-        <p className="text-muted-foreground/60">© {year} SocialHub by Estifanos Kebede</p>
+        <p className="text-muted-foreground/70">© {year} SocialHub</p>
       </div>
-    </div>
+    </aside>
   );
 }
 

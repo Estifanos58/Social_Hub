@@ -43,7 +43,7 @@ export function CreateGroupModal({ open, onOpenChange, onCreated }: CreateGroupM
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-card/95 border-border/80 text-foreground backdrop-blur-md rounded-2xl sm:max-w-md p-6 shadow-2xl" showCloseButton>
+      <DialogContent className="bg-background border-border text-foreground rounded-2xl sm:max-w-md p-6 shadow-2xl" showCloseButton>
         <form onSubmit={handleSubmit} className="space-y-5">
           <DialogHeader className="pb-2 border-b border-border/60">
             <div className="flex items-center gap-2 text-primary mb-1">

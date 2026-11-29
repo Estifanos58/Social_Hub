@@ -181,51 +181,64 @@ export default function MainPage() {
 
   return (
     <div className="flex-1 flex overflow-hidden h-screen bg-background">
-      {/* Center Feed Column */}
-      <div className="flex-1 flex flex-col h-full overflow-y-auto">
-        {/* Sticky Header with feed tabs */}
-        <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b border-border/60 px-4 md:px-8 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-1 bg-secondary/50 p-1 rounded-xl border border-border/60">
-            <button
-              type="button"
-              onClick={() => handleTabChange("forYou")}
-              className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 cursor-pointer ${
+      {/* Center Feed Column — X.com 600px timeline */}
+      <div className="w-full max-w-[600px] border-r border-border flex flex-col h-full overflow-y-auto">
+        {/* Sticky Translucent X.com Header */}
+        <header className="sticky top-0 z-30 bg-background/75 backdrop-blur-md border-b border-border flex items-center">
+          <button
+            type="button"
+            onClick={() => handleTabChange("forYou")}
+            className="flex-1 h-[53px] flex flex-col items-center justify-center relative hover:bg-white/[0.03] transition-colors cursor-pointer"
+          >
+            <span
+              className={`text-[15px] ${
                 feedTab === "forYou"
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "font-bold text-foreground"
+                  : "font-medium text-muted-foreground"
               }`}
             >
-              For You
-            </button>
-            <button
-              type="button"
-              onClick={() => handleTabChange("following")}
-              className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 cursor-pointer ${
+              For you
+            </span>
+            {feedTab === "forYou" && (
+              <span className="absolute bottom-0 h-1 w-14 rounded-full bg-primary" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleTabChange("following")}
+            className="flex-1 h-[53px] flex flex-col items-center justify-center relative hover:bg-white/[0.03] transition-colors cursor-pointer"
+          >
+            <span
+              className={`text-[15px] ${
                 feedTab === "following"
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "font-bold text-foreground"
+                  : "font-medium text-muted-foreground"
               }`}
             >
               Following
-            </button>
-          </div>
+            </span>
+            {feedTab === "following" && (
+              <span className="absolute bottom-0 h-1 w-16 rounded-full bg-primary" />
+            )}
+          </button>
 
-          <div className="flex items-center gap-2">
+          <div className="pr-2 flex items-center">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => refetch()}
-              className="h-8 w-8 text-muted-foreground hover:text-foreground cursor-pointer"
+              className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-white/[0.06] cursor-pointer"
               title="Refresh feed"
               disabled={loading}
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             </Button>
           </div>
         </header>
 
         {/* Posts Stream */}
-        <div className="w-full max-w-[640px] mx-auto py-6 px-3 md:px-4 space-y-5 flex flex-col items-center pb-24 md:pb-12">
+        <div className="w-full flex flex-col pb-24 md:pb-12">
           {renderContent()}
         </div>
       </div>

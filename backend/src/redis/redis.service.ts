@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Redis, { RedisOptions } from 'ioredis';
+import { buildRedisTlsOptions } from './redis.config';
 
 @Injectable()
 export class RedisService implements OnModuleInit, OnModuleDestroy {
@@ -17,10 +18,16 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   onModuleInit() {
     const redisUrl =
       this.configService.get<string>('REDIS_URL') || 'redis://localhost:6379';
-    const isTlsExplicit =
-      this.configService.get<string>('REDIS_TLS') === 'true';
-    const isRedissScheme = redisUrl.startsWith('rediss://');
-    const enableTls = isTlsExplicit || isRedissScheme;
+    const tlsOptions = buildRedisTlsOptions({
+      redisUrl,
+      redisTls: this.configService.get<string>('REDIS_TLS'),
+      redisTlsRejectUnauthorized: this.configService.get<string>(
+        'REDIS_TLS_REJECT_UNAUTHORIZED',
+      ),
+      redisTlsServername: this.configService.get<string>(
+        'REDIS_TLS_SERVERNAME',
+      ),
+    });
 
     const options: RedisOptions = {
       retryStrategy: (times) => {
@@ -31,12 +38,8 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
       maxRetriesPerRequest: 3,
     };
 
-    if (enableTls) {
-      options.tls = {
-        rejectUnauthorized:
-          this.configService.get<string>('REDIS_TLS_REJECT_UNAUTHORIZED') !==
-          'false',
-      };
+    if (tlsOptions) {
+      options.tls = tlsOptions;
     }
 
     this.client = new Redis(redisUrl, options);

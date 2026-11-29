@@ -41,49 +41,52 @@ export const CommentItem: React.FC<CommentItemProps> = ({
   const [showReply, setShowReply] = useState(false);
 
   return (
-    <div className="flex gap-2.5 group/comment py-2">
-      <Avatar className="w-7 h-7 shrink-0 ring-1 ring-border/60">
+    <div className={`flex gap-3 ${depth === 0 ? "px-4 py-3 hover:bg-white/[0.02] transition-colors" : "py-2"}`}>
+      <Avatar className={`${depth === 0 ? "w-9 h-9" : "w-7 h-7"} shrink-0 border border-border/60 mt-0.5`}>
         <AvatarImage src={comment?.createdBy?.avatarUrl || "/noAvatar.png"} />
-        <AvatarFallback className="bg-secondary text-foreground text-[10px] font-semibold">
+        <AvatarFallback className="bg-secondary text-foreground text-xs font-semibold">
           {(comment?.createdBy?.firstname?.[0] ?? "U").toUpperCase()}
         </AvatarFallback>
       </Avatar>
       <div className="flex-1 min-w-0">
-        <div className="rounded-xl bg-secondary/35 border border-border/50 px-3 py-2 text-foreground">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-semibold text-xs text-foreground truncate">
-              {comment?.createdBy?.firstname} {comment?.createdBy?.lastname || ""}
-            </span>
-            <span className="text-muted-foreground text-[10px] font-mono shrink-0">
-              {formatRelative(comment?.createdAt)}
-            </span>
-          </div>
-          <p className="text-xs text-foreground/90 mt-1 leading-relaxed whitespace-pre-wrap break-words">
-            {comment?.content}
-          </p>
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="font-bold text-[14px] text-foreground truncate">
+            {comment?.createdBy?.firstname} {comment?.createdBy?.lastname || ""}
+          </span>
+          <span className="text-[13px] text-muted-foreground truncate">
+            @{comment?.createdBy?.firstname?.toLowerCase()}
+          </span>
+          <span className="text-[13px] text-muted-foreground shrink-0">·</span>
+          <span className="text-muted-foreground text-[12px] shrink-0">
+            {formatRelative(comment?.createdAt)}
+          </span>
         </div>
 
-        <div className="flex items-center gap-3 mt-1.5 pl-1">
-          {depth < maxDepth && (
+        <p className="text-[14px] text-foreground/95 mt-0.5 leading-normal whitespace-pre-wrap break-words">
+          {comment?.content}
+        </p>
+
+        {depth < maxDepth && (
+          <div className="flex items-center gap-3 mt-1.5">
             <button
-              className="text-muted-foreground text-[11px] font-medium hover:text-primary transition-colors flex items-center gap-1 cursor-pointer"
+              className="text-muted-foreground text-xs font-medium hover:text-primary transition-colors flex items-center gap-1 cursor-pointer"
               onClick={() => setShowReply((s) => !s)}
               type="button"
             >
-              <CornerDownRight className="w-3 h-3" />
+              <CornerDownRight className="w-3.5 h-3.5" />
               {showReply ? "Cancel" : "Reply"}
             </button>
-          )}
-        </div>
+          </div>
+        )}
 
         {showReply && depth < maxDepth && (
-          <div className="mt-2 pl-2 border-l-2 border-border/60">
+          <div className="mt-2">
             <CommentSection
               postId={postId}
               parentId={comment?.id}
               compact
               autoFocus
-              placeholder="Write a reply..."
+              placeholder="Post your reply..."
               onCreated={(created) => {
                 onReplyAdded?.(comment?.id, created);
                 setShowReply(false);
@@ -93,7 +96,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
         )}
 
         {comment?.replies && comment?.replies.length > 0 && (
-          <div className="mt-2 pl-2 border-l border-border/50 space-y-2">
+          <div className="mt-2">
             <CollapsibleReplies
               comment={comment}
               postId={postId}

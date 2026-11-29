@@ -30,7 +30,7 @@ export const MessageImageModal = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="w-full max-w-4xl overflow-hidden border border-border/80 bg-card/95 p-0 text-foreground lg:max-w-5xl rounded-2xl shadow-2xl backdrop-blur-md"
+        className="w-full max-w-4xl overflow-hidden border border-border bg-background p-0 text-foreground lg:max-w-5xl rounded-2xl shadow-2xl"
       >
         <div className="flex items-center justify-between border-b border-border/70 px-4 py-3">
           <p className="text-xs font-semibold text-foreground">

@@ -53,64 +53,56 @@ function CreatePost() {
         ) : isCollapsed ? (
           <Button
             size="icon"
-            className="w-10 h-10 rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/25 hover:bg-primary/90"
+            className="w-12 h-12 rounded-full bg-primary text-white hover:bg-[#1a8cd8] transition-colors cursor-pointer"
             aria-label="Create post"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-5 w-5" />
           </Button>
         ) : (
           <Button
-            className="w-full h-10 rounded-xl bg-primary text-primary-foreground font-semibold shadow-sm shadow-primary/25 hover:bg-primary/90 flex items-center justify-center gap-2"
+            className="w-full h-12 rounded-full bg-primary text-white font-bold text-[15px] hover:bg-[#1a8cd8] transition-colors flex items-center justify-center gap-2 cursor-pointer"
             aria-label="Create post"
           >
             <Plus className="h-4 w-4" />
-            <span>New Post</span>
+            <span>Post</span>
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[580px] bg-card/95 border-border/80 text-foreground backdrop-blur-md rounded-2xl p-6 shadow-2xl">
-        <DialogHeader className="pb-3 border-b border-border/60">
-          <DialogTitle className="text-lg font-bold tracking-tight text-foreground">
-            Create a Post
+      <DialogContent className="sm:max-w-[600px] bg-background border-border text-foreground rounded-2xl p-5 shadow-2xl">
+        <DialogHeader className="pb-3 border-b border-border">
+          <DialogTitle className="text-[17px] font-bold tracking-tight text-foreground">
+            Create Post
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-5 pt-2">
-          <div className="space-y-2">
-            <Label htmlFor="content" className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              Share what&apos;s new
-            </Label>
+        <form onSubmit={handleSubmit} className="space-y-4 pt-1">
+          <div>
             <Textarea
               id="content"
-              placeholder="What are you thinking about today?"
+              placeholder="What is happening?!"
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              className="min-h-[120px] bg-secondary/40 border-border/70 text-foreground placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 rounded-xl resize-none p-3.5 text-sm"
+              className="min-h-[130px] bg-transparent border-0 text-foreground placeholder:text-muted-foreground/70 focus-visible:ring-0 px-0 py-2 text-[17px] leading-relaxed resize-none"
               required
             />
           </div>
 
-          <div className="space-y-3">
-            <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              Media Attachments
-            </Label>
-
+          <div className="space-y-3 pt-2 border-t border-border/70">
             <div
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
               onClick={openFileDialog}
-              className={`border border-dashed rounded-xl p-6 text-center cursor-pointer transition-all duration-200 ${
+              className={`border border-dashed rounded-2xl p-4 text-center cursor-pointer transition-colors ${
                 isDragOver
                   ? "border-primary bg-primary/10"
-                  : "border-border/80 hover:border-primary/50 bg-secondary/30 hover:bg-secondary/50"
+                  : "border-border hover:border-primary/60 bg-secondary/20 hover:bg-secondary/40"
               }`}
             >
-              <Upload className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
-              <p className="text-sm font-medium text-foreground">
+              <Upload className="w-6 h-6 mx-auto mb-1.5 text-primary" />
+              <p className="text-xs font-medium text-foreground">
                 Drop images here, or <span className="text-primary hover:underline">browse files</span>
               </p>
-              <p className="text-xs text-muted-foreground mt-1">Supports PNG, JPG, GIF, WebP</p>
             </div>
 
             <input
@@ -160,12 +152,12 @@ function CreatePost() {
             )}
           </div>
 
-          <DialogFooter className="gap-2 pt-2 border-t border-border/60">
+          <DialogFooter className="gap-2 pt-3 border-t border-border">
             <DialogClose asChild>
               <Button
                 type="button"
                 variant="outline"
-                className="rounded-lg"
+                className="rounded-full border-border hover:bg-accent"
               >
                 Cancel
               </Button>
@@ -173,7 +165,7 @@ function CreatePost() {
             <Button
               type="submit"
               disabled={loading || isUploading || !content.trim()}
-              className="rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 font-medium px-5"
+              className="rounded-full bg-primary text-white hover:bg-[#1a8cd8] font-bold px-6 cursor-pointer"
             >
               {loading ? (
                 <span className="flex items-center gap-2">

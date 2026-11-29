@@ -16,41 +16,9 @@ const PUBLIC_ROUTES = [
 ];
 
 const LoadingScreen = () => (
-  <div
-    style={{
-      minHeight: "100vh",
-      background: "radial-gradient(circle at 20% 20%, #1f2937, #0b1120)",
-      color: "#e2e8f0",
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 24,
-    }}
-  >
-    <div
-      style={{
-        width: 72,
-        height: 72,
-        borderRadius: "50%",
-        border: "6px solid rgba(148, 163, 184, 0.3)",
-        borderTopColor: "#38bdf8",
-        animation: "spin 1s linear infinite",
-      }}
-    />
-    <div style={{ textAlign: "center" }}>
-      <h2 style={{ marginBottom: 8, fontSize: 20, fontWeight: 600 }}>Preparing your feed…</h2>
-      <p style={{ margin: 0, color: "#94a3b8" }}>
-        We’re verifying your session and loading personalized content.
-      </p>
-    </div>
-    <style jsx>{`
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
-        }
-      }
-    `}</style>
+  <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center gap-6">
+    <div className="h-10 w-10 rounded-full border-[3px] border-primary/25 border-t-primary animate-spin" />
+    <p className="text-sm text-muted-foreground font-medium">Loading SocialHub…</p>
   </div>
 );
 

@@ -72,124 +72,130 @@ export const PostDisplay: React.FC<PostDisplayProps> = ({
   const imagesCount = post.images?.length || 0;
 
   return (
-    <article className="w-full max-w-[620px] bg-card/75 border border-border/70 rounded-2xl p-4 md:p-5 shadow-xs hover:border-border transition-all duration-200 text-foreground">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-3.5">
-        <Link
-          href={`/profile/${post.createdBy?.id}`}
-          className="flex items-center gap-3 group min-w-0"
-        >
-          <Avatar className="w-10 h-10 border border-border/80 group-hover:border-primary/40 transition-colors shrink-0">
-            <AvatarImage
-              src={post.createdBy?.avatarUrl || "/noAvatar.png"}
-              alt={post.createdBy?.firstname || "User"}
-            />
-            <AvatarFallback className="bg-secondary text-xs font-semibold text-foreground">
-              {post.createdBy?.firstname?.[0]?.toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex flex-col min-w-0">
-            <span className="font-semibold text-sm text-foreground group-hover:text-primary transition-colors truncate">
+    <article className="w-full px-4 py-3.5 border-b border-border hover:bg-white/[0.02] transition-colors text-foreground flex gap-3">
+      {/* Left Avatar */}
+      <Link href={`/profile/${post.createdBy?.id}`} className="shrink-0 pt-0.5">
+        <Avatar className="w-10 h-10 border border-border/60 hover:opacity-90 transition-opacity">
+          <AvatarImage
+            src={post.createdBy?.avatarUrl || "/noAvatar.png"}
+            alt={post.createdBy?.firstname || "User"}
+          />
+          <AvatarFallback className="bg-secondary text-xs font-semibold text-foreground">
+            {post.createdBy?.firstname?.[0]?.toUpperCase()}
+          </AvatarFallback>
+        </Avatar>
+      </Link>
+
+      {/* Right Content Column */}
+      <div className="flex-1 min-w-0">
+        {/* Single-line X.com Header */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Link
+              href={`/profile/${post.createdBy?.id}`}
+              className="font-bold text-[15px] text-foreground hover:underline truncate"
+            >
               {post.createdBy?.firstname} {post.createdBy?.lastname || ""}
-            </span>
-            <span className="text-xs text-muted-foreground truncate">
+            </Link>
+            <span className="text-[14px] text-muted-foreground truncate">
               @{post.createdBy?.firstname?.toLowerCase()}
             </span>
+            <span className="text-[14px] text-muted-foreground shrink-0">·</span>
+            <span
+              className="text-[13px] text-muted-foreground shrink-0 hover:underline"
+              title={post.updatedAt ? `Edited at ${post.updatedAt}` : post.createdAt}
+            >
+              {post.updatedAt
+                ? `edited ${formatRelative(post.updatedAt)}`
+                : formatRelative(post.createdAt)}
+            </span>
           </div>
-        </Link>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <span
-            className="text-xs text-muted-foreground/80 font-mono"
-            title={post.updatedAt ? `Edited at ${post.updatedAt}` : post.createdAt}
+          <div className="shrink-0">
+            <PostActionMenu
+              post={{ ...post, content }}
+              onDelete={onDelete}
+              onHide={onHide}
+              onEditSuccess={(newContent) => setContent(newContent)}
+            />
+          </div>
+        </div>
+
+        {/* Content */}
+        <p className="mt-0.5 mb-2.5 text-[15px] leading-normal text-foreground whitespace-pre-wrap break-words">
+          {content}
+        </p>
+
+        {/* Media Rendering */}
+        {imagesCount === 1 && (
+          <div
+            onClick={() => setSelectedPost(post)}
+            className="mb-3 overflow-hidden rounded-2xl border border-border bg-secondary/20 relative max-h-[500px] cursor-pointer group"
           >
-            {post.updatedAt
-              ? `edited ${formatRelative(post.updatedAt)}`
-              : formatRelative(post.createdAt)}
-          </span>
-          <PostActionMenu
-            post={{ ...post, content }}
-            onDelete={onDelete}
-            onHide={onHide}
-            onEditSuccess={(newContent) => setContent(newContent)}
-          />
-        </div>
-      </div>
+            <Image
+              src={post.images[0].url}
+              alt="post media"
+              width={600}
+              height={400}
+              className="w-full h-auto max-h-[500px] object-cover transition-transform duration-300 group-hover:scale-[1.01]"
+              sizes="(max-width: 768px) 100vw, 540px"
+            />
+          </div>
+        )}
 
-      {/* Content */}
-      <p className="mb-4 text-sm leading-relaxed text-foreground/90 whitespace-pre-wrap break-words">
-        {content}
-      </p>
-
-      {/* Media Rendering */}
-      {imagesCount === 1 && (
-        <div
-          onClick={() => setSelectedPost(post)}
-          className="mb-4 overflow-hidden rounded-xl border border-border/60 bg-secondary/30 relative max-h-[460px] cursor-pointer group"
-        >
-          <Image
-            src={post.images[0].url}
-            alt="post media"
-            width={600}
-            height={400}
-            className="w-full h-auto max-h-[460px] object-cover transition-transform duration-300 group-hover:scale-[1.01]"
-            sizes="(max-width: 768px) 100vw, 600px"
-          />
-        </div>
-      )}
-
-      {imagesCount === 2 && (
-        <div
-          onClick={() => setSelectedPost(post)}
-          className="mb-4 grid grid-cols-2 gap-2 overflow-hidden rounded-xl border border-border/60 cursor-pointer"
-        >
-          {post.images.map((img: any) => (
-            <div key={img.id} className="relative h-64 bg-secondary/30 overflow-hidden group">
-              <Image
-                src={img.url}
-                alt="post media"
-                fill
-                sizes="(max-width: 768px) 50vw, 300px"
-                className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-              />
-            </div>
-          ))}
-        </div>
-      )}
-
-      {imagesCount > 2 && (
-        <div className="mb-4 overflow-hidden rounded-xl border border-border/60 relative bg-secondary/30">
-          <Slider {...sliderSettings} className="w-full">
+        {imagesCount === 2 && (
+          <div
+            onClick={() => setSelectedPost(post)}
+            className="mb-3 grid grid-cols-2 gap-0.5 overflow-hidden rounded-2xl border border-border cursor-pointer"
+          >
             {post.images.map((img: any) => (
-              <div
-                key={img.id}
-                onClick={() => setSelectedPost(post)}
-                className="cursor-pointer"
-              >
-                <div className="relative h-72 md:h-80 w-full overflow-hidden">
-                  <Image
-                    src={img.url}
-                    alt="post media"
-                    fill
-                    sizes="(max-width: 768px) 100vw, 600px"
-                    className="object-cover"
-                  />
-                </div>
+              <div key={img.id} className="relative h-64 bg-secondary/20 overflow-hidden group">
+                <Image
+                  src={img.url}
+                  alt="post media"
+                  fill
+                  sizes="(max-width: 768px) 50vw, 270px"
+                  className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                />
               </div>
             ))}
-          </Slider>
-        </div>
-      )}
+          </div>
+        )}
 
-      {/* Action / Reaction Bar */}
-      <div className="pt-2 border-t border-border/60">
-        <ReactionBar
-          post={post}
-          onCommentClick={() => setSelectedPost(post)}
-          showCommentButton
-          className="mb-3"
-        />
-        <CommentSection postId={post.id} compact />
+        {imagesCount > 2 && (
+          <div className="mb-3 overflow-hidden rounded-2xl border border-border relative bg-secondary/20">
+            <Slider {...sliderSettings} className="w-full">
+              {post.images.map((img: any) => (
+                <div
+                  key={img.id}
+                  onClick={() => setSelectedPost(post)}
+                  className="cursor-pointer"
+                >
+                  <div className="relative h-72 md:h-80 w-full overflow-hidden">
+                    <Image
+                      src={img.url}
+                      alt="post media"
+                      fill
+                      sizes="(max-width: 768px) 100vw, 540px"
+                      className="object-cover"
+                    />
+                  </div>
+                </div>
+              ))}
+            </Slider>
+          </div>
+        )}
+
+        {/* Action / Reaction Bar */}
+        <div className="pt-1">
+          <ReactionBar
+            post={post}
+            onCommentClick={() => setSelectedPost(post)}
+            showCommentButton
+            className="mb-2"
+          />
+          <CommentSection postId={post.id} compact />
+        </div>
       </div>
     </article>
   );

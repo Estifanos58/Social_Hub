@@ -3,10 +3,11 @@
 import type React from "react";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Smile, Send, Loader2 } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Smile, Loader2 } from "lucide-react";
 import { EmojiPicker } from "@ferrucc-io/emoji-picker";
 import { CreatedComment, useCommentSection } from "@/hooks/comment/useCommentSection";
+import { useUserStore } from "@/store/userStore";
 
 interface CommentSectionProps {
   postId: string;
@@ -22,10 +23,11 @@ export const CommentSection = ({
   parentId,
   onCreated,
   autoFocus = false,
-  placeholder = "Write a thoughtful comment...",
+  placeholder = "Post your reply",
   compact = false,
 }: CommentSectionProps) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const currentUser = useUserStore((s) => s.user);
 
   const {
     comment,
@@ -48,106 +50,186 @@ export const CommentSection = ({
     el.style.height = newHeight + "px";
   };
 
-  return (
+  const maxChars = 500;
+  const charCount = comment.length;
+  const isOverLimit = charCount > maxChars;
+
+  const emojiPopover = showEmojiPicker && (
     <div
-      className={
-        (compact
-          ? "mt-2 rounded-xl border border-border/60 bg-secondary/30 p-2.5"
-          : "mt-4 rounded-xl border border-border/70 bg-secondary/40 p-3.5") +
-        " text-foreground transition-all duration-150"
-      }
+      className={`absolute bottom-full ${compact ? "right-0 origin-bottom-right" : "left-0 origin-bottom-left"} mb-2 z-50 w-[300px] rounded-2xl border border-border bg-background shadow-2xl p-2 animate-[fadeIn_120ms_ease-out]`}
+      data-theme="dark"
+      role="dialog"
+      aria-label="Emoji picker"
     >
-      <div className="relative">
-        <div className="flex items-center gap-2">
-          <div className="flex-1 relative group">
-            <Textarea
-              ref={textareaRef}
-              value={comment}
-              onChange={(e) => {
-                setComment(e.target.value);
-                requestAnimationFrame(adjustTextareaHeight);
-              }}
-              onKeyDown={handleKeyDown}
-              placeholder={placeholder}
-              autoFocus={autoFocus}
-              className={
-                (compact ? "min-h-[38px] text-xs py-2" : "min-h-[44px] text-sm py-2.5") +
-                " leading-relaxed resize-none pr-10 bg-card/60 border border-border/60 hover:border-border focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder:text-muted-foreground/60 rounded-lg transition-all duration-150"
-              }
-              rows={1}
-              style={{ overflowY: "auto" }}
+      <div className="max-h-72 overflow-y-auto pr-1">
+        <EmojiPicker
+          className="border border-border bg-background rounded-xl text-foreground"
+          emojisPerRow={9}
+          emojiSize={26}
+          onEmojiSelect={handleEmojiSelect}
+        >
+          <EmojiPicker.Header className="p-1 pb-1.5">
+            <EmojiPicker.Input
+              placeholder="Search emoji..."
+              autoFocus={true}
+              className="rounded-full bg-secondary placeholder:text-muted-foreground text-xs focus:ring-2 focus:ring-primary/40 focus:border-primary border border-border w-full px-3 py-1.5 text-foreground transition"
             />
-            <div className="absolute right-2 bottom-1.5 flex items-center">
+          </EmojiPicker.Header>
+          <EmojiPicker.Group>
+            <EmojiPicker.List
+              hideStickyHeader={true}
+              containerHeight={280}
+            />
+          </EmojiPicker.Group>
+        </EmojiPicker>
+      </div>
+    </div>
+  );
+
+  if (compact) {
+    return (
+      <div className="mt-2 flex items-center gap-2.5 rounded-full border border-border/80 bg-secondary/25 px-3 py-1.5 text-foreground transition-colors focus-within:border-primary/70 focus-within:bg-background">
+        <Avatar className="w-6 h-6 shrink-0 border border-border/60">
+          <AvatarImage src={currentUser?.avatarUrl || "/noAvatar.png"} />
+          <AvatarFallback className="bg-secondary text-foreground text-[10px] font-semibold">
+            {(currentUser?.firstname?.[0] ?? "U").toUpperCase()}
+          </AvatarFallback>
+        </Avatar>
+
+        <textarea
+          ref={textareaRef}
+          value={comment}
+          onChange={(e) => {
+            setComment(e.target.value);
+            requestAnimationFrame(adjustTextareaHeight);
+          }}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          autoFocus={autoFocus}
+          className="flex-1 min-h-0 h-7 max-h-[96px] text-[13px] leading-[1.35] py-1 px-0.5 resize-none bg-transparent border-0 outline-none focus:outline-none text-foreground placeholder:text-muted-foreground/70"
+          rows={1}
+          style={{ overflowY: "auto" }}
+        />
+
+        <div className="flex items-center gap-1 shrink-0">
+          <div className="relative" ref={emojiPickerRef}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => setShowEmojiPicker((v) => !v)}
+              className="h-7 w-7 rounded-full text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer"
+              aria-label="Add emoji"
+              aria-haspopup="dialog"
+              aria-expanded={showEmojiPicker}
+            >
+              <Smile className="h-4 w-4" />
+            </Button>
+            {emojiPopover}
+          </div>
+
+          {comment.trim() && (
+            <Button
+              type="button"
+              onClick={handleSubmit}
+              disabled={isSubmitting || isOverLimit}
+              size="sm"
+              className="h-7 px-3.5 rounded-full bg-primary text-white hover:bg-[#1a8cd8] text-xs font-bold disabled:opacity-45 cursor-pointer"
+            >
+              {isSubmitting ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : (
+                "Reply"
+              )}
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="text-foreground">
+      <div className="flex items-start gap-3">
+        <Avatar className="w-9 h-9 shrink-0 border border-border/60 mt-1">
+          <AvatarImage src={currentUser?.avatarUrl || "/noAvatar.png"} />
+          <AvatarFallback className="bg-secondary text-foreground text-xs font-semibold">
+            {(currentUser?.firstname?.[0] ?? "U").toUpperCase()}
+          </AvatarFallback>
+        </Avatar>
+
+        <div className="flex-1 min-w-0">
+          <textarea
+            ref={textareaRef}
+            value={comment}
+            onChange={(e) => {
+              setComment(e.target.value);
+              requestAnimationFrame(adjustTextareaHeight);
+            }}
+            onKeyDown={handleKeyDown}
+            placeholder={placeholder}
+            autoFocus={autoFocus}
+            className="w-full min-h-[56px] text-[15px] leading-relaxed py-1.5 px-0.5 resize-none bg-transparent border-0 outline-none focus:outline-none text-foreground placeholder:text-muted-foreground/70"
+            rows={1}
+            style={{ overflowY: "auto" }}
+          />
+
+          <div className="flex items-center justify-between pt-2.5 border-t border-border/60 mt-1">
+            <div className="flex items-center gap-2">
               <div className="relative" ref={emojiPickerRef}>
                 <Button
                   type="button"
                   variant="ghost"
-                  size="sm"
+                  size="icon"
                   onClick={() => setShowEmojiPicker((v) => !v)}
-                  className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-md transition-colors"
+                  className="h-8 w-8 rounded-full text-primary hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer"
                   aria-label="Add emoji"
                   aria-haspopup="dialog"
                   aria-expanded={showEmojiPicker}
                 >
                   <Smile className="h-4 w-4" />
                 </Button>
-                {showEmojiPicker && (
-                  <div
-                    className="absolute bottom-full right-0 mb-2 z-50 w-76 origin-bottom-right rounded-2xl border border-border bg-card shadow-2xl p-2 backdrop-blur-md animate-[fadeIn_120ms_ease-out]"
-                    data-theme="dark"
-                    role="dialog"
-                    aria-label="Emoji picker"
-                  >
-                    <div className="max-h-72 overflow-y-auto pr-1">
-                      <EmojiPicker
-                        className="border border-border/60 bg-card rounded-xl text-foreground"
-                        emojisPerRow={10}
-                        emojiSize={26}
-                        onEmojiSelect={handleEmojiSelect}
-                      >
-                        <EmojiPicker.Header className="p-1 pb-1.5">
-                          <EmojiPicker.Input
-                            placeholder="Search emoji..."
-                            autoFocus={true}
-                            className="rounded-lg bg-secondary placeholder:text-muted-foreground text-xs focus:ring-2 focus:ring-primary/40 focus:border-primary border border-border w-full px-2.5 py-1.5 text-foreground transition"
-                          />
-                        </EmojiPicker.Header>
-                        <EmojiPicker.Group>
-                          <EmojiPicker.List
-                            hideStickyHeader={true}
-                            containerHeight={300}
-                          />
-                        </EmojiPicker.Group>
-                      </EmojiPicker>
-                    </div>
-                  </div>
-                )}
+                {emojiPopover}
               </div>
-            </div>
-          </div>
-          {comment.trim() && (
-            <Button
-              onClick={handleSubmit}
-              disabled={isSubmitting}
-              size="sm"
-              className="h-9 px-3 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-medium shadow-xs disabled:opacity-50 shrink-0"
-            >
-              {isSubmitting ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <span className="flex items-center gap-1">
-                  <Send className="h-3 w-3" />
-                  Post
+
+              {comment.trim() && (
+                <span className="hidden sm:inline text-[11px] text-muted-foreground select-none">
+                  Cmd/Ctrl + Enter
                 </span>
               )}
-            </Button>
-          )}
-        </div>
-        {comment.trim() && !compact && (
-          <div className="text-[10px] text-muted-foreground mt-1.5 pl-1 select-none font-mono">
-            Press Cmd+Enter or Ctrl+Enter to publish
+            </div>
+
+            <div className="flex items-center gap-3">
+              {charCount > 0 && (
+                <span
+                  className={`text-xs font-mono ${
+                    isOverLimit
+                      ? "text-destructive font-semibold"
+                      : charCount > maxChars - 50
+                        ? "text-amber-400"
+                        : "text-muted-foreground"
+                  }`}
+                >
+                  {maxChars - charCount}
+                </span>
+              )}
+
+              <Button
+                type="button"
+                onClick={handleSubmit}
+                disabled={isSubmitting || !comment.trim() || isOverLimit}
+                size="sm"
+                className="h-8 px-4 rounded-full bg-primary text-white hover:bg-[#1a8cd8] text-xs font-bold disabled:opacity-45 shrink-0 cursor-pointer"
+              >
+                {isSubmitting ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  "Reply"
+                )}
+              </Button>
+            </div>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

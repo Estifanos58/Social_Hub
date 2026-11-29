@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 import { useMutation } from "@apollo/client/react";
 import { toast } from "sonner";
@@ -76,17 +76,18 @@ export const useAuthForm = () => {
   const searchParams = useSearchParams();
   const { setUser, setAccessToken } = useUserStore();
 
+  const didRedirectRef = useRef(false);
+
   const getDestination = useCallback(() => {
     const redirectParam = searchParams?.get("redirectTo");
     if (
       redirectParam &&
       redirectParam.startsWith("/") &&
-      !redirectParam.startsWith("/auth") &&
-      redirectParam !== "/"
+      !redirectParam.startsWith("/auth")
     ) {
       return redirectParam;
     }
-    return "/message";
+    return "/";
   }, [searchParams]);
 
   const persistTokens = useCallback(
@@ -148,10 +149,11 @@ export const useAuthForm = () => {
               const auth = data?.register;
               persistTokens(auth?.accessToken ?? null, auth?.refreshToken ?? null);
 
-              if (auth?.user) {
+              if (auth?.user && !didRedirectRef.current) {
+                didRedirectRef.current = true;
                 setUser(mapUserForStore(auth.user));
                 toast.success("Registration successful!");
-                navigate.push(targetPath);
+                navigate.replace(targetPath);
               }
             },
           }).catch((err) => {
@@ -160,12 +162,13 @@ export const useAuthForm = () => {
             return null;
           });
 
-          if (res?.data?.register?.user && !useUserStore.getState().user) {
+          if (res?.data?.register?.user && !didRedirectRef.current) {
+            didRedirectRef.current = true;
             const auth = res.data.register;
             persistTokens(auth?.accessToken ?? null, auth?.refreshToken ?? null);
             setUser(mapUserForStore(auth.user));
             toast.success("Registration successful!");
-            navigate.push(targetPath);
+            navigate.replace(targetPath);
           }
         } else {
           const loginData = Login.parse(formData);
@@ -180,10 +183,11 @@ export const useAuthForm = () => {
 
               persistTokens(auth?.accessToken ?? null, auth?.refreshToken ?? null);
 
-              if (auth?.user) {
+              if (auth?.user && !didRedirectRef.current) {
+                didRedirectRef.current = true;
                 setUser(mapUserForStore(auth.user));
                 toast.success("Login successful!");
-                navigate.push(targetPath);
+                navigate.replace(targetPath);
               }
             },
           }).catch((err) => {
@@ -192,12 +196,13 @@ export const useAuthForm = () => {
             return null;
           });
 
-          if (res?.data?.login?.user && !useUserStore.getState().user) {
+          if (res?.data?.login?.user && !didRedirectRef.current) {
+            didRedirectRef.current = true;
             const auth = res.data.login;
             persistTokens(auth?.accessToken ?? null, auth?.refreshToken ?? null);
             setUser(mapUserForStore(auth.user));
             toast.success("Login successful!");
-            navigate.push(targetPath);
+            navigate.replace(targetPath);
           }
         }
       } catch (err) {

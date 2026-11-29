@@ -198,20 +198,20 @@ export const LeftSideBar = () => {
   return (
     <aside
       aria-label="Main sidebar"
-      className="bg-sidebar border-r border-border/70 flex h-screen sticky top-0 transition-all duration-200 select-none z-40 shrink-0"
+      className="bg-background border-r border-border flex h-screen sticky top-0 transition-all duration-200 select-none z-40 shrink-0"
     >
-      <div className={`flex flex-col justify-between p-3.5 ${isCollapsed ? "w-[72px]" : "w-[240px]"} transition-all duration-200`}>
+      <div className={`flex flex-col justify-between px-3 py-3 ${isCollapsed ? "w-[72px] items-center" : "w-[256px]"} transition-all duration-200`}>
         {/* Top: Brand Logo */}
-        <div>
+        <div className={isCollapsed ? "flex flex-col items-center w-full" : "w-full"}>
           <Link
             href="/"
-            className="flex items-center px-2 py-2.5 rounded-xl hover:bg-accent/40 transition-colors group mb-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex items-center px-3 py-2.5 rounded-full hover:bg-accent transition-colors group mb-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Logo collapsed={isCollapsed} size="md" />
           </Link>
 
           {/* Navigation Links */}
-          <nav className="flex flex-col space-y-1.5" aria-label="Sidebar links">
+          <nav className={`flex flex-col space-y-1 ${isCollapsed ? "items-center" : ""}`} aria-label="Sidebar links">
             {navLinks.map((link) => (
               <SidebarItem
                 key={link.label}
@@ -225,21 +225,21 @@ export const LeftSideBar = () => {
             ))}
           </nav>
 
-          <div className="mt-5 px-1">
+          <div className="mt-4 w-full flex justify-center">
             <CreatePost />
           </div>
         </div>
 
         {/* Bottom: Current User Pill */}
         {currentUser && (
-          <div className="pt-3 border-t border-border/60">
+          <div className="pt-2 w-full">
             <Link
               href={`/profile/${currentUser.id}`}
-              className={`flex items-center gap-3 p-2 rounded-xl hover:bg-accent/60 transition-colors group ${
+              className={`flex items-center gap-3 p-2.5 rounded-full hover:bg-accent transition-colors group ${
                 isCollapsed ? "justify-center" : ""
               }`}
             >
-              <Avatar className="h-9 w-9 shrink-0 ring-1 ring-border/80 group-hover:ring-primary/40 transition-all">
+              <Avatar className="h-10 w-10 shrink-0 border border-border">
                 <AvatarImage src={currentUser.avatarUrl || "/noAvatar.png"} alt={currentUser.firstname} />
                 <AvatarFallback className="bg-secondary text-xs font-semibold text-foreground">
                   {currentUser.firstname?.[0]?.toUpperCase()}
@@ -247,11 +247,11 @@ export const LeftSideBar = () => {
               </Avatar>
               {!isCollapsed && (
                 <div className="flex flex-col min-w-0 flex-1">
-                  <span className="text-xs font-semibold text-foreground truncate group-hover:text-primary transition-colors">
+                  <span className="text-sm font-bold text-foreground truncate">
                     {currentUser.firstname} {currentUser.lastname || ""}
                   </span>
-                  <span className="text-[11px] text-muted-foreground truncate">
-                    {currentUser.email || "View profile"}
+                  <span className="text-xs text-muted-foreground truncate">
+                    @{currentUser.firstname?.toLowerCase()}
                   </span>
                 </div>
               )}
@@ -262,7 +262,7 @@ export const LeftSideBar = () => {
 
       {/* Flyout popup drawer */}
       {showPopup && (
-        <div className="w-84 h-screen bg-card/95 backdrop-blur-md border-r border-border text-foreground z-50 shadow-2xl shadow-black/40 flex flex-col animate-[fadeIn_150ms_ease-out]">
+        <div className="w-84 h-screen bg-background border-r border-border text-foreground z-50 shadow-2xl shadow-black/60 flex flex-col animate-[fadeIn_150ms_ease-out]">
           {selectedPopUp === "search" && (
             <SearchPopUp setShowPopup={setShowPopup} setIsCollapsed={setIsCollapsed} />
           )}

@@ -32,9 +32,9 @@ function SidebarContact({
   };
 
   return (
-    <div className="flex items-center justify-between p-2 rounded-xl hover:bg-card/60 transition-colors group">
-      <Link href={`/profile/${user.id}`} className="flex items-center gap-3 min-w-0 flex-1">
-        <div className="relative h-10 w-10 shrink-0 rounded-full overflow-hidden border border-border/80 group-hover:border-primary/40 transition-colors">
+    <div className="flex items-center justify-between px-4 py-3 hover:bg-white/[0.03] transition-colors group">
+      <Link href={`/profile/${user.id}`} className="flex items-center gap-3 min-w-0 flex-1 pr-2">
+        <div className="relative h-10 w-10 shrink-0 rounded-full overflow-hidden border border-border/60">
           <Image
             src={user.avatarUrl || "/noAvatar.png"}
             alt={user.firstname}
@@ -44,31 +44,30 @@ function SidebarContact({
           />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
+          <p className="text-[15px] font-bold text-foreground truncate hover:underline">
             {user.firstname} {user.lastname || ""}
           </p>
-          <p className="text-xs text-muted-foreground truncate">
+          <p className="text-[13px] text-muted-foreground truncate">
             @{user.firstname?.toLowerCase()}
           </p>
         </div>
       </Link>
       <Button
         size="sm"
-        variant={user.isFollowing ? "secondary" : "outline"}
-        className="h-8 rounded-full text-xs font-medium px-3.5 shrink-0 border-border/80 hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all duration-150 cursor-pointer"
+        className={
+          user.isFollowing
+            ? "h-8 rounded-full text-xs font-bold px-4 shrink-0 bg-transparent border border-border text-foreground hover:bg-destructive/10 hover:text-destructive hover:border-destructive/40 transition-colors cursor-pointer"
+            : "h-8 rounded-full text-xs font-bold px-4 shrink-0 bg-[#EFF3F4] text-[#0F1419] hover:bg-[#D7DBDC] transition-colors cursor-pointer"
+        }
         disabled={loading}
         onClick={() => handleFollow(user.id)}
       >
         {loading ? (
-          <Loader2 className="h-3 w-3 animate-spin" />
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
         ) : user.isFollowing ? (
-          <span className="flex items-center gap-1">
-            <UserCheck className="h-3 w-3" /> Following
-          </span>
+          "Following"
         ) : (
-          <span className="flex items-center gap-1">
-            <UserPlus className="h-3 w-3" /> Follow
-          </span>
+          "Follow"
         )}
       </Button>
     </div>

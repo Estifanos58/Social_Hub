@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import LoginForm from "@/components/custom/auth/LoginForm";
 import SignUpForm from "@/components/custom/auth/SignUpForm";
@@ -13,20 +13,7 @@ export default function AuthPage() {
   const { user } = useUserStore();
   const router = useRouter();
   const searchParams = useSearchParams();
-
-  useEffect(() => {
-    if (user) {
-      const redirectParam = searchParams?.get("redirectTo");
-      const target =
-        redirectParam &&
-        redirectParam.startsWith("/") &&
-        !redirectParam.startsWith("/auth") &&
-        redirectParam !== "/"
-          ? redirectParam
-          : "/message";
-      router.replace(target);
-    }
-  }, [user, router, searchParams]);
+  const initialUserRef = useRef(user);
 
   const {
     isLogin,
@@ -38,6 +25,19 @@ export default function AuthPage() {
     handleSubmit,
     loading,
   } = useAuthForm();
+
+  useEffect(() => {
+    if (initialUserRef.current && user) {
+      const redirectParam = searchParams?.get("redirectTo");
+      const target =
+        redirectParam &&
+        redirectParam.startsWith("/") &&
+        !redirectParam.startsWith("/auth")
+          ? redirectParam
+          : "/";
+      router.replace(target);
+    }
+  }, [user, router, searchParams]);
 
   return (
     <div className="flex flex-col justify-center text-foreground w-full max-w-sm mx-auto">
