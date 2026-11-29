@@ -23,8 +23,16 @@ async function bootstrap() {
   );
 
   const clientUrl = process.env.CLIENT_URL;
+  const vercelUrl = process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : undefined;
+  const vercelProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined;
   const allowedOrigins = [
     clientUrl,
+    vercelUrl,
+    vercelProdUrl,
     'http://localhost:3000',
     'http://127.0.0.1:3000',
   ].filter((origin): origin is string => Boolean(origin));
@@ -88,6 +96,7 @@ async function bootstrap() {
     }),
   );
 
+  app.setGlobalPrefix('api');
   app.useGlobalInterceptors(new LoggingInterceptor());
   app.enableShutdownHooks();
 

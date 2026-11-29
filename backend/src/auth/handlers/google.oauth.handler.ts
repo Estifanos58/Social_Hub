@@ -65,11 +65,14 @@ export class GoogleOAuthHandler implements ICommandHandler<GoogleOAuthCommand> {
       );
 
       // Redirect to frontend callback without exposing tokens in the URL
-      const clientUrl =
-        this.configService.get('CLIENT_URL') || 'http://localhost:3000';
-      const url = new URL('/auth/social-callback', clientUrl);
+      const clientUrl = this.configService.get<string>('CLIENT_URL');
+      const redirectTarget = clientUrl
+        ? new URL('/auth/social-callback', clientUrl).toString()
+        : process.env.NODE_ENV === 'production'
+          ? '/auth/social-callback'
+          : 'http://localhost:3000/auth/social-callback';
 
-      res.redirect(url.toString());
+      res.redirect(redirectTarget);
     } catch (error) {
       console.log('Error Google OAuth: ', error);
       if (error instanceof HttpException) {

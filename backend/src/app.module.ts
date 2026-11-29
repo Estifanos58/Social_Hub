@@ -51,6 +51,7 @@ import { RedisModule } from './redis/redis.module';
         eventEmitter: EventEmitter2,
       ) => {
         return {
+          path: '/api/graphql',
           autoSchemaFile:
             configService.get<string>('NODE_ENV') === 'production'
               ? true

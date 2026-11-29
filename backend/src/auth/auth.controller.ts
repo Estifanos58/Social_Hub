@@ -79,8 +79,12 @@ export class AuthController {
   }
 
   private getClientUrl(): string {
-    return this.commandBus
-      ? process.env.CLIENT_URL || 'http://localhost:3000'
-      : process.env.CLIENT_URL || 'http://localhost:3000';
+    if (process.env.CLIENT_URL) {
+      return process.env.CLIENT_URL;
+    }
+    if (process.env.NODE_ENV === 'production') {
+      return '';
+    }
+    return 'http://localhost:3000';
   }
 }

@@ -8,7 +8,7 @@ function GoogleOAuth() {
       process.env.NEXT_PUBLIC_API_BASE_URL ||
       (process.env.NEXT_PUBLIC_API_URL
         ? process.env.NEXT_PUBLIC_API_URL.replace(/\/graphql\/?$/, "")
-        : "http://localhost:5000");
+        : "/api");
     window.location.href = `${apiBase}/auth/google`;
   };
 

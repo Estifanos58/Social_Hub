@@ -16,10 +16,29 @@ import { useUserStore } from "./src/store/userStore";
 loadErrorMessages();
 loadDevMessages();
 
-const apiUrl =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/graphql";
-const wsUrl =
-  process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:5000/graphql";
+const getApiUrl = (): string => {
+  if (typeof window === "undefined") {
+    if (process.env.BACKEND_URL) {
+      return new URL("/api/graphql", process.env.BACKEND_URL).toString();
+    }
+    return process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/graphql";
+  }
+  return process.env.NEXT_PUBLIC_API_URL || "/api/graphql";
+};
+
+const getWsUrl = (): string => {
+  if (process.env.NEXT_PUBLIC_WS_URL) {
+    return process.env.NEXT_PUBLIC_WS_URL;
+  }
+  if (typeof window !== "undefined") {
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    return `${protocol}//${window.location.host}/api/graphql`;
+  }
+  return "ws://localhost:5000/api/graphql";
+};
+
+const apiUrl = getApiUrl();
+const wsUrl = getWsUrl();
 
 // HTTP Link for queries & mutations
 const httpLink = new HttpLink({

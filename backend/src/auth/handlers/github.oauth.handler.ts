@@ -58,11 +58,14 @@ export class GithubOAuthHandler implements ICommandHandler<GithubOAuthCommand> {
         this.prisma,
       );
 
-      const clientUrl =
-        this.configService.get('CLIENT_URL') || 'http://localhost:3000';
-      const url = new URL('/auth/social-callback', clientUrl);
+      const clientUrl = this.configService.get<string>('CLIENT_URL');
+      const redirectTarget = clientUrl
+        ? new URL('/auth/social-callback', clientUrl).toString()
+        : process.env.NODE_ENV === 'production'
+          ? '/auth/social-callback'
+          : 'http://localhost:3000/auth/social-callback';
 
-      response.redirect(url.toString());
+      response.redirect(redirectTarget);
     } catch (error) {
       if (error instanceof HttpException) {
         throw error;
