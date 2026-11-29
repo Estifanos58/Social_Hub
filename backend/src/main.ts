@@ -1,3 +1,4 @@
+import './vercel-paths';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import * as cookieParserModule from 'cookie-parser';
