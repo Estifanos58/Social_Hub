@@ -46,7 +46,7 @@
 | **Frontend** | Next.js 15 (App Router, Turbopack), React 19, TypeScript 5.9, Tailwind CSS 4, Radix UI, Zustand 5, Apollo Client 4, GraphQL Code Generator, Zod 4 |
 | **Backend** | NestJS 11, Apollo Server 4 (code-first GraphQL), `@nestjs/cqrs`, `@nestjs/event-emitter` (`EventEmitter2`), `graphql-ws`, Passport/JWT, `bcrypt`, Nodemailer |
 | **Database** | PostgreSQL 16, Prisma ORM 6 (`@prisma/client`) |
-| **Realtime & Rate Limiting** | Redis 7, `ioredis` (with dynamic TLS), `graphql-redis-subscriptions` (`RedisPubSub`) |
+| **Realtime & Rate Limiting** | Redis 7, `ioredis` (lazy initialization, dynamic TLS), `graphql-redis-subscriptions` (`LazyRedisPubSub`) |
 | **Media & Auth Providers** | Cloudinary (unsigned direct browser uploads), Google OAuth 2.0, GitHub OAuth 2.0 |
 | **Deployment & CI** | Docker & Docker Compose (`dev`, `default`, `prod`), Vercel Multi-Service (`vercel.json`), GitHub Actions (`.github/workflows/ci.yml`) |
 
@@ -96,7 +96,7 @@ flowchart LR
 - **HttpOnly Cookies + Refresh Token Rotation:** Access (`1h`) and refresh (`15d`) JWTs are issued as `httpOnly` cookies. Refresh tokens are SHA-256 hashed in PostgreSQL (`Credential.refreshToken`); presenting a stale or mismatched refresh token immediately revokes the stored token and clears cookies.
 - **PostgreSQL Advisory Locks for Direct Chats:** Creating a direct message chatroom acquires a transaction-scoped `pg_advisory_xact_lock` on the sorted user ID pair to prevent duplicate DM rooms under concurrent requests.
 - **Direct Browser Uploads to Cloudinary:** Images are uploaded directly from the browser to Cloudinary using an unsigned upload preset; only the resulting `secure_url` values are persisted in PostgreSQL.
-- **Transient Realtime vs. Persistent State:** Messages, notifications, and `lastSeenAt` are persisted in PostgreSQL, while Redis distributes transient PubSub events (typing indicators, live presence, new messages, chatroom creation) and backs `RateLimitGuard`.
+- **Transient Realtime vs. Persistent State:** Messages, notifications, and `lastSeenAt` are persisted in PostgreSQL, while Redis distributes transient PubSub events (typing indicators, live presence, new messages, chatroom creation) and backs `RateLimitGuard`. Both `RedisService` and `LazyRedisPubSub` (publisher and subscriber) initialize connections lazily and safely coalesce concurrent connection attempts, so startup and `/api/health` never open Redis connections.
 
 ---
 

@@ -38,12 +38,12 @@ import { GetChatUsersResponse } from './types/getChatUsers.type';
 import { GetChatUsersQuery } from './query/GetChatUsers.query';
 import { GetUserChatroomsResponse } from './types/getUserChatrooms.type';
 import { GetUserChatroomsQuery } from './query/GetUserChatrooms.query';
-import { RedisPubSub } from 'graphql-redis-subscriptions';
+import { PubSubEngine } from 'graphql-subscriptions';
 import { redisPubSub } from 'src/pubsub';
 import { UserPresenceDto } from 'src/types';
 
 type SubscriptionContext = {
-  pubSub?: RedisPubSub;
+  pubSub?: PubSubEngine;
   userId?: string;
   user?: any;
   req?: Request;

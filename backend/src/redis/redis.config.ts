@@ -1,5 +1,6 @@
 import { isIP } from 'net';
 import type { ConnectionOptions } from 'tls';
+import type Redis from 'ioredis';
 
 export interface RedisTlsConfig {
   redisUrl: string;
@@ -44,4 +45,36 @@ export function buildRedisTlsOptions(
   }
 
   return tlsOptions;
+}
+
+/**
+ * Immediately disconnects a Redis client without throwing during cleanup.
+ */
+export function disconnectRedisClientSafely(client: Redis): void {
+  try {
+    client.disconnect();
+  } catch {
+    // Ignore disconnect errors during cleanup
+  }
+}
+
+/**
+ * Gracefully quits an active Redis connection or disconnects pending/idle clients
+ * without triggering a new connection attempt.
+ */
+export async function closeRedisClientSafely(client: Redis): Promise<void> {
+  if (client.status === 'end') {
+    return;
+  }
+
+  if (client.status === 'ready' || client.status === 'connect') {
+    try {
+      await client.quit();
+      return;
+    } catch {
+      // Fallback to immediate disconnect when quit fails
+    }
+  }
+
+  disconnectRedisClientSafely(client);
 }

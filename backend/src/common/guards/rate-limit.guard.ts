@@ -61,7 +61,7 @@ export class RateLimitGuard implements CanActivate {
     const key = `ratelimit:${handlerName}:${userId}:${clientIp}`;
 
     try {
-      const client = this.redisService.getClient();
+      const client = await this.redisService.getClient();
       const pipeline = client.pipeline();
       pipeline.incr(key);
       pipeline.ttl(key);

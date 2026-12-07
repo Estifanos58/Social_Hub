@@ -14,7 +14,7 @@ import {
   Subscription,
   Int,
 } from '@nestjs/graphql';
-import { RedisPubSub } from 'graphql-redis-subscriptions';
+import { PubSubEngine } from 'graphql-subscriptions';
 import { Request } from 'express';
 import { GraphQLAuthGuard } from 'src/common/guards/graphql-auth.guard';
 import { PrismaService } from 'src/prisma.service';
@@ -25,12 +25,12 @@ import { GetChatroomDetailQuery } from './query/GetChatroomDetail.query';
 import { redisPubSub } from 'src/pubsub';
 
 type SubscriptionContext = {
-  pubSub?: RedisPubSub;
+  pubSub?: PubSubEngine;
   userId?: string;
   user?: any;
   req?: Request;
 };
-type RequestContext = { req: Request; pubSub?: RedisPubSub; userId?: string };
+type RequestContext = { req: Request; pubSub?: PubSubEngine; userId?: string };
 
 @Resolver()
 export class ChatroomResolver {

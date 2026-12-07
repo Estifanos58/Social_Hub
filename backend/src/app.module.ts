@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Logger, Module, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
@@ -123,13 +123,21 @@ import { RedisModule } from './redis/redis.module';
 
                 const disconnectedAt = new Date();
 
-                await redisPubSub.publish(`userDisconnect.${userId}`, {
-                  userDisconnect: {
-                    userId,
-                    isOnline: false,
-                    lastSeenAt: disconnectedAt,
-                  },
-                });
+                try {
+                  await redisPubSub.publish(`userDisconnect.${userId}`, {
+                    userDisconnect: {
+                      userId,
+                      isOnline: false,
+                      lastSeenAt: disconnectedAt,
+                    },
+                  });
+                } catch (err) {
+                  const message =
+                    err instanceof Error ? err.message : String(err);
+                  new Logger('GraphQLWS').warn(
+                    `Failed to publish userDisconnect.${userId}: ${message}`,
+                  );
+                }
 
                 eventEmitter.emit(
                   'user.disconnected',
@@ -166,4 +174,12 @@ import { RedisModule } from './redis/redis.module';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule implements OnModuleInit, OnModuleDestroy {
+  onModuleInit() {
+    redisPubSub.reset();
+  }
+
+  async onModuleDestroy() {
+    await redisPubSub.close();
+  }
+}

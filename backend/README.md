@@ -23,7 +23,7 @@ NestJS 11 GraphQL & REST API server for Social_Hub — built with **Apollo Serve
 - **NestJS Application Architecture:** Modular dependency-injected architecture rooted in [`AppModule`](src/app.module.ts) and bootstrapped in [`src/main.ts`](src/main.ts) with global prefix `/api`, `ValidationPipe`, `LoggingInterceptor`, `cookie-parser`, CORS, and graceful shutdown hooks.
 - **GraphQL Code-First & Apollo Server 4:** Configured via `GraphQLModule.forRootAsync` (`ApolloDriver`) at **`/api/graphql`**. In non-production environments, SDL is emitted to [`src/schema.gql`](src/schema.gql) and GraphQL Playground is enabled; in production (`NODE_ENV=production`), `autoSchemaFile: true` builds the schema in memory and Playground is disabled.
 - **Prisma ORM & PostgreSQL:** Global [`PrismaModule`](src/prisma/prisma.module.ts) / [`PrismaService`](src/prisma/prisma.service.ts) manages connection pooling with retry-on-boot (`5` attempts, `2000ms` delay) and transactions (including `pg_advisory_xact_lock` for DM deduplication).
-- **Redis Integration:** Global [`RedisModule`](src/redis/redis.module.ts) / [`RedisService`](src/redis/redis.service.ts) backs [`RateLimitGuard`](src/common/guards/rate-limit.guard.ts), while [`src/pubsub.ts`](src/pubsub.ts) exports a `RedisPubSub` singleton with dedicated `publisher` and `subscriber` `ioredis` clients for GraphQL subscriptions.
+- **Redis Integration:** Global [`RedisModule`](src/redis/redis.module.ts) / [`RedisService`](src/redis/redis.service.ts) backs [`RateLimitGuard`](src/common/guards/rate-limit.guard.ts), while [`src/pubsub.ts`](src/pubsub.ts) exports a [`LazyRedisPubSub`](src/pubsub.ts) singleton (`redisPubSub`) that lazily and independently initializes `publisher` and `subscriber` `ioredis` clients for GraphQL subscriptions.
 - **CQRS & Event-Driven Processing:** Resolvers delegate state changes to `CommandBus` and reads to `QueryBus`. Handlers emit domain events via `EventEmitter2` for asynchronous/decoupled side effects (emails, notifications, and `lastSeenAt` updates).
 
 ---
@@ -53,7 +53,7 @@ backend/
 │   ├── utils/                      # issueToken, security validation, verification tokens, HTML email templates
 │   ├── app.module.ts               # Root module & GraphQL/WebSocket setup
 │   ├── app.controller.ts           # GET /api and GET /api/health
-│   ├── pubsub.ts                   # RedisPubSub singleton (publisher + subscriber)
+│   ├── pubsub.ts                   # LazyRedisPubSub singleton (lazy publisher + subscriber)
 │   ├── vercel-paths.ts             # Vercel multi-service NODE_PATH helper
 │   └── main.ts                     # Express/NestJS bootstrap
 └── test/                           # Jest E2E test suite
@@ -429,11 +429,16 @@ sequenceDiagram
 Redis is used **strictly for realtime PubSub fanout and rate-limiting counters** (not for response/entity caching):
 
 - **Connection Lifecycle & TLS ([`src/redis/redis.service.ts`](src/redis/redis.service.ts), [`src/redis/redis.config.ts`](src/redis/redis.config.ts)):**
-  - `RedisService` creates an `ioredis` client on `onModuleInit()` with `lazyConnect: true`, `maxRetriesPerRequest: 3`, and exponential-like backoff `Math.min(times * 150, 3000)` ms. Calls `quit()` on `onModuleDestroy()`.
+  - `RedisService` uses **lazy initialization** (no connection on module startup or `/api/health`): the `ioredis` client is created and connected only when `getClient()` is first called, with `lazyConnect: true`, `maxRetriesPerRequest: 3`, and backoff `Math.min(times * 150, 3000)` ms.
+  - Concurrent `getClient()` calls during initial connection share a single in-flight connection promise to prevent duplicate clients, and subsequent requests reuse the existing connection (recreating only if the client reaches `end`).
+  - `onModuleDestroy()` safely cleans up any initialized client (`quit()` for active connections with fallback to `disconnect()`, or `disconnect()` directly for pending/reconnecting clients so shutdown never triggers a new connection).
   - `buildRedisTlsOptions` enables TLS when `REDIS_TLS === 'true'` or `REDIS_URL` starts with `rediss://`, enforces `rejectUnauthorized: REDIS_TLS_REJECT_UNAUTHORIZED !== 'false'`, and sets SNI `servername` from `REDIS_TLS_SERVERNAME` or the URL hostname (when not an IP literal).
 - **PubSub Clients ([`src/pubsub.ts`](src/pubsub.ts)):**
-  - Creates two `ioredis` connections (`publisher` and `subscriber`) with `retryStrategy: (times) => Math.min(times * 100, 3000)` and a custom JSON `reviver` (`reviveDates`) that restores ISO-8601 UTC strings to `Date` objects.
-  - Connection errors log warnings without crashing startup.
+  - `LazyRedisPubSub` initializes `publisher` and `subscriber` `ioredis` connections **independently and lazily** only when a `publish()` or `subscribe()` / subscription iteration occurs (with single-flight coalescing for concurrent attempts per role).
+  - Both clients preserve `retryStrategy: (times) => Math.min(times * 100, 3000)`, dynamic TLS configuration, and the custom JSON `reviver` (`reviveDates`) that restores ISO-8601 UTC strings to `Date` objects.
+  - `AppModule.onModuleDestroy()` calls `redisPubSub.close()` to safely shut down any initialized PubSub clients.
+- **Health Checks ([`src/app.controller.ts`](src/app.controller.ts)):**
+  - `GET /api/health` checks PostgreSQL connectivity (`SELECT 1`) and never initializes or depends on Redis.
 - **PubSub Channels:**
   - `userOnline.${userId}` — transient online presence event.
   - `userDisconnect.${userId}` — transient disconnect event (while `User.lastSeenAt` is persisted in PostgreSQL).

@@ -22,7 +22,7 @@ describe('RateLimitGuard (Redis-backed)', () => {
     };
 
     redisService = {
-      getClient: jest.fn(() => mockRedisClient),
+      getClient: jest.fn().mockResolvedValue(mockRedisClient),
     };
 
     reflector = {
@@ -97,6 +97,20 @@ describe('RateLimitGuard (Redis-backed)', () => {
     });
 
     mockPipeline.exec.mockRejectedValueOnce(new Error('Connection lost'));
+
+    const context = createMockContext('192.168.1.1');
+    const result = await guard.canActivate(context);
+
+    expect(result).toBe(true);
+  });
+
+  it('gracefully allows request if lazy Redis initialization fails', async () => {
+    (reflector.get as jest.Mock).mockReturnValue({
+      points: 5,
+      duration: 60,
+    });
+
+    redisService.getClient.mockRejectedValueOnce(new Error('ECONNREFUSED'));
 
     const context = createMockContext('192.168.1.1');
     const result = await guard.canActivate(context);
